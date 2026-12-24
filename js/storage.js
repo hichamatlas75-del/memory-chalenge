@@ -135,12 +135,16 @@ export class GameStorage {
       dateKey = getLocalDateKey()
     } = summary;
 
+    const alreadyCompletedDaily =
+      modeId === 'quotidien' && this.isDailyCompleted(dateKey);
+    const effectiveXp = alreadyCompletedDaily ? 0 : Math.max(0, Math.round(xpEarned || 0));
+
     const prevLevel = this.getLevelInfo().level;
     this.state.gamesPlayed += 1;
     if (won) this.state.gamesWon += 1;
     this.state.totalPairsFound += pairsFound || 0;
     this.state.bestCombo = Math.max(this.state.bestCombo, maxCombo || 0);
-    this.state.xp += Math.max(0, Math.round(xpEarned || 0));
+    this.state.xp += effectiveXp;
 
     let isNewScoreRecord = false;
     let isNewTimeRecord = false;

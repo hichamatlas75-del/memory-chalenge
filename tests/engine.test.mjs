@@ -244,4 +244,105 @@ test('Sauvegarde locale : XP, niveaux, badges, records, série quotidienne et hi
   assert.equal(reloaded.getRecord('quotidien', 'moyen').bestScore, 2800);
   assert.equal(reloaded.getState().history.length, 1);
   assert.ok(computeLevelFromXp(reloaded.getState().xp).level >= 2);
+
+  // Rejouer le même défi quotidien ne doit PAS octroyer d'XP supplémentaire
+  const xpBeforeReplay = reloaded.getState().xp;
+  reloaded.recordGameResult({
+    modeId: 'quotidien',
+    difficultyId: 'moyen',
+    won: true,
+    score: 2900,
+    moves: 10,
+    mistakes: 0,
+    pairsFound: 10,
+    totalPairs: 10,
+    elapsedSeconds: 30,
+    maxCombo: 6,
+    xpEarned: 420,
+    dateKey: '2026-12-23'
+  });
+  assert.equal(reloaded.getState().xp, xpBeforeReplay, 'Pas de double récompense XP sur le même défi quotidien');
 });
+
+test('Régression Phase 1 : Challenge progressif sans double comptage du score final et cumul des paires', () => {
+  let finalSummary = null;
+  let sumStageScores = 0;
+  const engine = new MemoryEngine({
+    onStageClear(info) {
+      sumStageScores += info.stageScore;
+    },
+    onGameEnd(summary) {
+      finalSummary = summary;
+    }
+  });
+
+  engine.startGame({
+    modeId: 'progressif',
+    progressiveStageIndex: 0,
+    rng: createSeededRng('prog-0')
+  });
+
+  // Compléter les 6 paliers successivement
+  for (let stage = 0; stage < DIFFICULTIES.length; stage += 1) {
+    const s = engine.getState();
+    const bySymbol = new Map();
+    s.cards.forEach((c, idx) => {
+      if (!bySymbol.has(c.symbolId)) bySymbol.set(c.symbolId, []);
+      bySymbol.get(c.symbolId).push(idx);
+    });
+    for (const [a, b] of bySymbol.values()) {
+      engine.flipCard(a);
+      engine.flipCard(b);
+    }
+    if (stage < DIFFICULTIES.length - 1) {
+      assert.equal(engine.getState().status, 'stage_clear');
+      engine.nextProgressiveStage();
+    }
+  }
+
+  assert.ok(finalSummary, 'La partie progressive doit se terminer au palier 6');
+  assert.equal(finalSummary.won, true);
+  assert.equal(finalSummary.progressiveCleared, true);
+  // Total des paires cumulées : 6 + 8 + 10 + 15 + 18 + 24 = 81
+  assert.equal(finalSummary.pairsFound, 81);
+  assert.equal(finalSummary.totalPairs, 81);
+  // Le score final doit être exactement la somme des 6 paliers (aucun double comptage du palier 6)
+  const lastStageScore = finalSummary.scoreBreakdown.total;
+  assert.equal(finalSummary.score, sumStageScores + lastStageScore);
+  engine.destroy();
+});
+
+test('Régression Phase 1 : Pause pendant le délai d erreur 800 ms suspend le retournement jusqu à reprise', async () => {
+  let resolved = false;
+  const engine = new MemoryEngine({
+    onMismatchResolved() {
+      resolved = true;
+    }
+  });
+  const state = engine.startGame({
+    modeId: 'classique',
+    difficultyId: 'debutant',
+    rng: createSeededRng('pause-mismatch')
+  });
+
+  const idx0 = 0;
+  const idxDiff = state.cards.findIndex((c, i) => i !== idx0 && c.symbolId !== state.cards[idx0].symbolId);
+  engine.flipCard(idx0);
+  engine.flipCard(idxDiff);
+  assert.equal(state.isLocked, true);
+
+  // Mettre en pause immédiatement pendant le timer 800ms
+  assert.equal(engine.pause(), true);
+  await new Promise((r) => setTimeout(r, MISMATCH_DELAY_MS + 100));
+  assert.equal(resolved, false, 'Le timer d erreur ne doit pas expirer pendant la pause');
+  assert.equal(state.cards[idx0].isFlipped, true);
+
+  // Reprendre : le retournement doit alors s achever
+  assert.equal(engine.resume(), true);
+  await new Promise((r) => setTimeout(r, MISMATCH_DELAY_MS + 100));
+  assert.equal(resolved, true);
+  assert.equal(state.isLocked, false);
+  assert.equal(state.cards[idx0].isFlipped, false);
+  engine.destroy();
+});
+

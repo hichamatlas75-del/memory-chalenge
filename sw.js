@@ -1,8 +1,8 @@
 /**
- * MEMORY CHALLENGE — Service Worker (Cache-First pour jeu 100 % hors-ligne)
+ * MEMORY CHALLENGE V2 — Service Worker (Offline complet & gestion propre des mises à jour)
  */
 
-const CACHE_NAME = 'memory-challenge-v1';
+const CACHE_NAME = 'memory-challenge-v2';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,26 @@ const PRECACHE_ASSETS = [
   './js/engine.js',
   './js/audio.js',
   './js/pwa.js',
-  './js/app.js',
+  './src/app.js',
+  './src/utils/random.js',
+  './src/audio/audio.js',
+  './src/core/disciplines.js',
+  './src/core/achievements.js',
+  './src/core/progression.js',
+  './src/core/statistics.js',
+  './src/core/daily-challenge.js',
+  './src/core/complete-test.js',
+  './src/storage/migration.js',
+  './src/storage/storage.js',
+  './src/games/mental-math/engine.js',
+  './src/games/number-memory/engine.js',
+  './src/games/color-memory/engine.js',
+  './src/games/word-memory/engine.js',
+  './src/games/logic/engine.js',
+  './src/games/attention/engine.js',
+  './src/games/auditory-memory/engine.js',
+  './src/ui/render-views.js',
+  './src/ui/game-runners.js',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -44,25 +63,22 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) {
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
+      const networkFetch = fetch(event.request)
         .then((response) => {
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           return response;
         })
-        .catch(() => caches.match('./index.html'));
+        .catch(() => cached || caches.match('./index.html'));
+
+      return cached || networkFetch;
     })
   );
 });

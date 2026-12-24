@@ -1,7 +1,8 @@
 /**
- * MEMORY CHALLENGE — Moteur de jeu modulaire (indépendant du DOM)
+ * MEMORY CHALLENGE — Moteur de Mémoire Visuelle (indépendant du DOM)
  * Gère : génération de deck, mélange, retournement 2 cartes, verrouillage 800 ms,
- * 6 difficultés, 5 modes, chronomètre, pause/reprise et calcul complet du score.
+ * 6 difficultés, modes (Classique, Détente, Chrono, Progressif, Extrême, Quotidien),
+ * chronomètre, pause/reprise étanche et calcul complet du score.
  */
 
 import {
@@ -60,12 +61,8 @@ export function buildDeck(pairs, rng = Math.random) {
 }
 
 /**
- * Formule de calcul du score détaillé selon :
- * - Nombre de paires trouvées
- * - Nombre de mouvements
- * - Temps écoulé
- * - Bonus de rapidité
- * - Pénalité des erreurs
+ * Formule de calcul du score détaillé :
+ * équilibre précision et rapidité (ne sur-récompense pas la vitesse au détriment de la précision).
  */
 export function calculateScore({
   pairsFound,
@@ -79,24 +76,24 @@ export function calculateScore({
   remainingSeconds = 0
 }) {
   const basePoints = pairsFound * 150;
-  const comboBonus = Math.max(0, maxCombo - 1) * 90;
+  const comboBonus = Math.max(0, maxCombo - 1) * 75;
 
-  // Bonus d'efficacité : plus le nombre de mouvements est proche du minimum (totalPairs), plus le bonus est élevé
   const efficiencyRatio = moves > 0 ? Math.min(1, pairsFound / moves) : 0;
-  const efficiencyBonus = Math.round(efficiencyRatio * pairsFound * 80);
+  const efficiencyBonus = Math.round(efficiencyRatio * pairsFound * 95);
 
-  // Bonus de rapidité : basé sur l'avance par rapport au temps cible (ou temps restant en Chrono)
-  const target = difficulty ? difficulty.targetSeconds : totalPairs * 5;
-  const speedRatio = elapsedSeconds > 0
-    ? Math.max(0, (target - elapsedSeconds) / target)
-    : 0;
-  let speedBonus = Math.round(speedRatio * totalPairs * 95);
-  if (modeId === 'chrono' && remainingSeconds > 0) {
-    speedBonus += Math.round(remainingSeconds * 14);
+  let speedBonus = 0;
+  if (modeId !== 'detente') {
+    const target = difficulty ? difficulty.targetSeconds : totalPairs * 5;
+    const speedRatio = elapsedSeconds > 0
+      ? Math.max(0, (target - elapsedSeconds) / target)
+      : 0;
+    speedBonus = Math.round(speedRatio * totalPairs * 65);
+    if (modeId === 'chrono' && remainingSeconds > 0) {
+      speedBonus += Math.round(remainingSeconds * 10);
+    }
   }
 
-  // Pénalité des erreurs (doublée en Mémoire extrême)
-  const penaltyPerMistake = modeId === 'extreme' ? 75 : 35;
+  const penaltyPerMistake = modeId === 'extreme' ? 75 : (modeId === 'detente' ? 0 : 35);
   const mistakePenalty = mistakes * penaltyPerMistake;
 
   const rawTotal = basePoints + comboBonus + efficiencyBonus + speedBonus - mistakePenalty;
@@ -116,17 +113,18 @@ export function calculateScore({
  * Calcule l'XP gagnée à l'issue d'une partie.
  */
 export function calculateXp({ won, pairsFound, score, difficulty, modeId }) {
-  const mode = MODE_MAP[modeId] || MODE_MAP.classique;
+  const mode = MODE_MAP[modeId] || { xpBonus: 1.0 };
   const diffMult = difficulty ? difficulty.xpMultiplier : 1;
-  const baseXp = pairsFound * 12 + Math.floor(score / 45);
-  const completionBonus = won ? 85 : 15;
-  return Math.round((baseXp + completionBonus) * diffMult * mode.xpBonus);
+  const baseXp = pairsFound * 12 + Math.floor(score / 50);
+  const completionBonus = won ? 80 : 15;
+  return Math.round((baseXp + completionBonus) * diffMult * (mode.xpBonus || 1.0));
 }
 
 export class MemoryEngine {
   constructor(callbacks = {}) {
     this.callbacks = callbacks;
     this.mismatchTimer = null;
+    this.pendingMismatch = null;
     this.previewTimer = null;
     this.tickTimer = null;
     this.lastTickAt = null;
@@ -144,6 +142,8 @@ export class MemoryEngine {
       cumulativeMoves: 0,
       cumulativeMistakes: 0,
       cumulativeTime: 0,
+      cumulativePairsFound: 0,
+      cumulativeTotalPairs: 0,
       dailyDateKey: null,
       cards: [],
       flippedIndices: [],
@@ -182,6 +182,7 @@ export class MemoryEngine {
       clearTimeout(this.mismatchTimer);
       this.mismatchTimer = null;
     }
+    this.pendingMismatch = null;
     if (this.previewTimer) {
       clearTimeout(this.previewTimer);
       this.previewTimer = null;
@@ -233,6 +234,8 @@ export class MemoryEngine {
       cumulativeMoves: carryOver ? carryOver.cumulativeMoves : 0,
       cumulativeMistakes: carryOver ? carryOver.cumulativeMistakes : 0,
       cumulativeTime: carryOver ? carryOver.cumulativeTime : 0,
+      cumulativePairsFound: carryOver ? carryOver.cumulativePairsFound : 0,
+      cumulativeTotalPairs: carryOver ? carryOver.cumulativeTotalPairs : 0,
       dailyDateKey: modeId === 'quotidien' ? dailyDateKey : null,
       cards: deck,
       flippedIndices: [],
@@ -253,7 +256,6 @@ export class MemoryEngine {
     };
 
     if (isExtreme) {
-      // Aperçu éclair de toutes les cartes avant de les retourner face cachée
       this.state.cards.forEach((c) => {
         c.isFlipped = true;
       });
@@ -290,14 +292,13 @@ export class MemoryEngine {
         cumulativeScore: this.state.cumulativeScore,
         cumulativeMoves: this.state.cumulativeMoves,
         cumulativeMistakes: this.state.cumulativeMistakes,
-        cumulativeTime: this.state.cumulativeTime
+        cumulativeTime: this.state.cumulativeTime,
+        cumulativePairsFound: this.state.cumulativePairsFound,
+        cumulativeTotalPairs: this.state.cumulativeTotalPairs
       }
     });
   }
 
-  /**
-   * Démarre la boucle de chronomètre (appelé au premier retournement de carte ou à la reprise).
-   */
   _startClock() {
     if (this.tickTimer) return;
     this.lastTickAt = Date.now();
@@ -306,9 +307,6 @@ export class MemoryEngine {
     }, 100);
   }
 
-  /**
-   * Avance le temps de jeu (méthode publique également testable directement).
-   */
   tick(now = Date.now()) {
     if (this.state.status !== 'playing' || !this.state.started) return;
     if (this.lastTickAt === null) {
@@ -335,10 +333,6 @@ export class MemoryEngine {
     });
   }
 
-  /**
-   * Retourne une carte à l'index donné.
-   * Interdit de retourner une 3e carte pendant la vérification ou une carte déjà ouverte/validée.
-   */
   flipCard(index) {
     const s = this.state;
     if (s.status !== 'playing') return { accepted: false, reason: 'not_playing' };
@@ -367,6 +361,43 @@ export class MemoryEngine {
     return { accepted: true };
   }
 
+  _scheduleMismatchResolution(firstIdx, secondIdx, delayMs) {
+    this.pendingMismatch = {
+      firstIdx,
+      secondIdx,
+      startedAt: Date.now(),
+      remainingMs: delayMs
+    };
+
+    this.mismatchTimer = setTimeout(() => {
+      this.mismatchTimer = null;
+      const pending = this.pendingMismatch;
+      this.pendingMismatch = null;
+      if (!pending || this.state.status !== 'playing') return;
+
+      const s = this.state;
+      const first = s.cards[pending.firstIdx];
+      const second = s.cards[pending.secondIdx];
+      if (first) {
+        first.isFlipped = false;
+        first.isMismatched = false;
+      }
+      if (second) {
+        second.isFlipped = false;
+        second.isMismatched = false;
+      }
+      s.flippedIndices = [];
+      s.isLocked = false;
+
+      if (s.modeId === 'extreme' && s.lives === 0) {
+        this._finishGame(false, 'no_lives');
+        return;
+      }
+
+      this._emit('onMismatchResolved', { indices: [pending.firstIdx, pending.secondIdx] });
+    }, delayMs);
+  }
+
   _evaluatePair() {
     const s = this.state;
     const [firstIdx, secondIdx] = s.flippedIndices;
@@ -376,7 +407,6 @@ export class MemoryEngine {
     s.moves += 1;
 
     if (first.symbolId === second.symbolId) {
-      // Paire trouvée
       first.isMatched = true;
       second.isMatched = true;
       s.flippedIndices = [];
@@ -400,7 +430,6 @@ export class MemoryEngine {
         this._handleBoardComplete();
       }
     } else {
-      // Erreur : verrouillage strict pendant ~800 ms avant retournement
       s.isLocked = true;
       s.mistakes += 1;
       s.combo = 0;
@@ -417,22 +446,7 @@ export class MemoryEngine {
         lives: s.lives
       });
 
-      this.mismatchTimer = setTimeout(() => {
-        this.mismatchTimer = null;
-        first.isFlipped = false;
-        second.isFlipped = false;
-        first.isMismatched = false;
-        second.isMismatched = false;
-        s.flippedIndices = [];
-        s.isLocked = false;
-
-        if (s.modeId === 'extreme' && s.lives === 0) {
-          this._finishGame(false, 'no_lives');
-          return;
-        }
-
-        this._emit('onMismatchResolved', { indices: [firstIdx, secondIdx] });
-      }, MISMATCH_DELAY_MS);
+      this._scheduleMismatchResolution(firstIdx, secondIdx, MISMATCH_DELAY_MS);
     }
   }
 
@@ -464,6 +478,8 @@ export class MemoryEngine {
       s.cumulativeMoves += s.moves;
       s.cumulativeMistakes += s.mistakes;
       s.cumulativeTime += s.elapsedMs / 1000;
+      s.cumulativePairsFound += s.pairsFound;
+      s.cumulativeTotalPairs += s.totalPairs;
       s.score = s.cumulativeScore;
 
       const isFinalStage = s.progressiveStageIndex >= DIFFICULTIES.length - 1;
@@ -477,31 +493,45 @@ export class MemoryEngine {
         });
         return;
       }
+
+      // Dernier palier complété : ne pas recalculer _refreshLiveScore pour éviter le double comptage
+      this._finishGame(true, 'completed', { alreadyAccumulated: true });
+      return;
     }
 
     this._finishGame(true, 'completed');
   }
 
-  _finishGame(won, reason) {
+  _finishGame(won, reason, { alreadyAccumulated = false } = {}) {
     const s = this.state;
     this._clearTimers();
-    this._refreshLiveScore();
+    if (!alreadyAccumulated) {
+      this._refreshLiveScore();
+    } else {
+      s.score = s.cumulativeScore;
+    }
     s.status = won ? 'won' : 'lost';
     s.isLocked = true;
 
-    const totalElapsed = s.modeId === 'progressif'
-      ? (s.cumulativeTime || s.elapsedMs / 1000)
-      : s.elapsedMs / 1000;
-    const totalMoves = s.modeId === 'progressif'
-      ? (s.cumulativeMoves || s.moves)
-      : s.moves;
-    const totalMistakes = s.modeId === 'progressif'
-      ? (s.cumulativeMistakes || s.mistakes)
-      : s.mistakes;
+    const totalElapsed = s.modeId === 'progressif' && alreadyAccumulated
+      ? s.cumulativeTime
+      : (s.modeId === 'progressif' ? s.cumulativeTime + s.elapsedMs / 1000 : s.elapsedMs / 1000);
+    const totalMoves = s.modeId === 'progressif' && alreadyAccumulated
+      ? s.cumulativeMoves
+      : (s.modeId === 'progressif' ? s.cumulativeMoves + s.moves : s.moves);
+    const totalMistakes = s.modeId === 'progressif' && alreadyAccumulated
+      ? s.cumulativeMistakes
+      : (s.modeId === 'progressif' ? s.cumulativeMistakes + s.mistakes : s.mistakes);
+    const totalPairsFound = s.modeId === 'progressif' && alreadyAccumulated
+      ? s.cumulativePairsFound
+      : (s.modeId === 'progressif' ? s.cumulativePairsFound + s.pairsFound : s.pairsFound);
+    const totalPairsTarget = s.modeId === 'progressif' && alreadyAccumulated
+      ? s.cumulativeTotalPairs
+      : (s.modeId === 'progressif' ? s.cumulativeTotalPairs + s.totalPairs : s.totalPairs);
 
     const xpEarned = calculateXp({
       won,
-      pairsFound: s.pairsFound,
+      pairsFound: totalPairsFound,
       score: s.score,
       difficulty: s.difficulty,
       modeId: s.modeId
@@ -510,15 +540,19 @@ export class MemoryEngine {
     const summary = {
       won,
       reason,
+      disciplineId: 'visual-memory',
       modeId: s.modeId,
       difficultyId: s.difficultyId,
       score: s.score,
       scoreBreakdown: s.scoreBreakdown,
       moves: totalMoves,
       mistakes: totalMistakes,
-      pairsFound: s.pairsFound,
-      totalPairs: s.totalPairs,
+      correctCount: totalPairsFound,
+      totalCount: totalPairsTarget,
+      pairsFound: totalPairsFound,
+      totalPairs: totalPairsTarget,
       elapsedSeconds: totalElapsed,
+      avgResponseMs: totalMoves > 0 ? Math.round((totalElapsed * 1000) / totalMoves) : 0,
       maxCombo: s.maxCombo,
       xpEarned,
       progressiveCleared:
@@ -530,7 +564,7 @@ export class MemoryEngine {
   }
 
   /**
-   * Met la partie en pause : gèle le chronomètre et empêche les interactions.
+   * Met la partie en pause : gèle le chronomètre ET suspend tout timer d'erreur en cours.
    */
   pause() {
     if (this.state.status !== 'playing') return false;
@@ -540,19 +574,31 @@ export class MemoryEngine {
       this.tickTimer = null;
     }
     this.lastTickAt = null;
+
+    if (this.mismatchTimer && this.pendingMismatch) {
+      clearTimeout(this.mismatchTimer);
+      this.mismatchTimer = null;
+      const elapsed = Date.now() - this.pendingMismatch.startedAt;
+      this.pendingMismatch.remainingMs = Math.max(60, this.pendingMismatch.remainingMs - elapsed);
+    }
+
     this.state.status = 'paused';
     this._emit('onPause', {});
     return true;
   }
 
   /**
-   * Reprend une partie mise en pause.
+   * Reprend une partie mise en pause (reprend aussi le timer d'erreur suspendu le cas échéant).
    */
   resume() {
     if (this.state.status !== 'paused') return false;
     this.state.status = 'playing';
     if (this.state.started) {
       this._startClock();
+    }
+    if (this.pendingMismatch) {
+      const { firstIdx, secondIdx, remainingMs } = this.pendingMismatch;
+      this._scheduleMismatchResolution(firstIdx, secondIdx, remainingMs);
     }
     this._emit('onResume', {});
     return true;

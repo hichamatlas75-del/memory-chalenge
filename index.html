@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MEMORY CHALLENGE — Hicham Jeux · Arcade Zone</title>
-  <meta name="description" content="MEMORY CHALLENGE — Jeu de mémoire futuriste néon pour Hicham Jeux Arcade Zone : 6 difficultés (6 à 24 paires), 5 modes de jeu, animations 3D, XP, badges et mode hors-ligne PWA." />
-  <meta name="theme-color" content="#070812" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MEMORY CHALLENGE — Entraînement Cérébral · Hicham Jeux</title>
+  <meta name="description" content="MEMORY CHALLENGE — Plateforme complète d'entraînement cérébral : 8 disciplines (Mémoire Visuelle, Calcul Mental, Chiffres, Couleurs, Mots, Logique, Attention, Mémoire Auditive), progression XP, 32 badges et mode hors-ligne PWA." />
+  <meta name="theme-color" content="#F4F7FB" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Memory" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Memory Challenge" />
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
@@ -17,251 +17,291 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <!-- Fond futuriste néon animé -->
-  <div class="neon-backdrop" aria-hidden="true">
-    <div class="cyber-grid"></div>
-    <div class="glow-orb orb-cyan"></div>
-    <div class="glow-orb orb-violet"></div>
-    <div class="glow-orb orb-magenta"></div>
-  </div>
-
-  <div class="app-shell">
-    <!-- En-tête principal -->
-    <header class="topbar">
-      <div class="brand-group">
+  <div class="app-container">
+    <!-- Barre de navigation supérieure -->
+    <header class="site-header">
+      <div class="header-left">
         <a
-          class="back-portal-btn"
+          class="portal-link"
           href="https://hichamatlas75-del.github.io/hicham-jeux/"
           title="Retour à Hicham Jeux — Arcade Zone"
-          aria-label="Retour au portail Hicham Jeux"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          <span>Arcade</span>
+          <span>Hicham Jeux</span>
         </a>
 
-        <div class="brand">
-          <img class="brand-logo" src="./icons/icon.svg" alt="Memory Challenge" />
-          <div class="brand-copy">
-            <h1>MEMORY <span>CHALLENGE</span></h1>
-            <div class="brand-meta">
-              <span id="status-dot" class="status-dot"></span>
-              <span id="status-text">PWA Prête</span>
+        <button type="button" class="brand-button" id="nav-brand-home" aria-label="Retour à l'accueil Memory Challenge">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0-6 6c0 2.1 1.1 3.9 2.7 5 .6.4 1.3 1.2 1.3 2v1h4v-1c0-.8.7-1.6 1.3-2A6 6 0 0 0 12 3z"/>
+              <line x1="9" y1="20" x2="15" y2="20"/>
+            </svg>
+          </span>
+          <span class="brand-titles">
+            <strong>MEMORY CHALLENGE</strong>
+            <small><span id="status-dot" class="status-dot"></span><span id="status-text">Prêt hors-ligne</span></small>
+          </span>
+        </button>
+      </div>
+
+      <nav class="header-nav" aria-label="Navigation principale">
+        <button type="button" class="nav-pill active" data-nav="dashboard" id="nav-dashboard">Accueil</button>
+        <button type="button" class="nav-pill" data-nav="stats" id="nav-stats">Statistiques</button>
+        <button type="button" class="nav-pill" data-nav="settings" id="nav-settings">Paramètres</button>
+      </nav>
+
+      <div class="header-right">
+        <button type="button" class="player-chip" id="btn-open-profile" title="Ouvrir le profil, les niveaux et les badges">
+          <span class="player-avatar" id="header-avatar">J</span>
+          <span class="player-info">
+            <span class="player-top-row">
+              <strong id="header-player-name">Joueur</strong>
+              <span class="lvl-tag" id="header-level">Niv. 1</span>
+            </span>
+            <span class="mini-xp-track"><span id="header-xp-fill"></span></span>
+          </span>
+          <span class="badge-counter" id="header-badges">🏆 0</span>
+        </button>
+
+        <button type="button" class="icon-chip" id="btn-quick-sound" title="Activer ou couper le son (M)" aria-label="Son ON/OFF" aria-pressed="true">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+
+        <button type="button" class="btn-outline-sm" id="btn-install" hidden>Installer</button>
+      </div>
+    </header>
+
+    <!-- VUE 1 : TABLEAU DE BORD PRINCIPAL -->
+    <main id="view-dashboard" class="view-section">
+      <section class="hero-card">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">Plateforme d'entraînement cérébral · 8 disciplines</span>
+          <h1>ENTRAÎNE TON CERVEAU</h1>
+          <p>Des défis pour stimuler ta mémoire, ta logique et ton attention.</p>
+        </div>
+
+        <div class="hero-featured">
+          <div class="featured-tile daily-tile" id="dashboard-daily-card">
+            <div class="tile-head">
+              <span class="tile-tag tag-orange">☀️ Défi quotidien</span>
+              <span class="mono tile-meta" id="daily-streak-pill">Série : 0 j</span>
+            </div>
+            <h2 id="daily-card-title">Défi du jour</h2>
+            <p id="daily-card-desc">Chargement du défi quotidien…</p>
+            <button type="button" class="btn-primary" id="btn-start-daily">Lancer le défi</button>
+          </div>
+
+          <div class="featured-tile test-tile">
+            <div class="tile-head">
+              <span class="tile-tag tag-violet">🧭 Parcours 8 disciplines</span>
+              <span class="mono tile-meta">~5 min</span>
+            </div>
+            <h2>Test Complet</h2>
+            <p>Enchaîne les huit disciplines et consulte tes performances détaillées par domaine.</p>
+            <button type="button" class="btn-secondary" id="btn-start-complete-test">Démarrer le test</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="disciplines-section" aria-label="Les huit disciplines">
+        <div class="section-heading">
+          <h2>Choisis ta discipline</h2>
+          <span class="section-count">8 jeux cognitifs disponibles</span>
+        </div>
+        <div class="disciplines-grid" id="disciplines-grid"></div>
+      </section>
+    </main>
+
+    <!-- VUE 2 : ÉCRAN DE JEU UNIFIÉ -->
+    <section id="view-game" class="view-section" hidden>
+      <div class="game-topbar">
+        <div class="game-topbar-left">
+          <button type="button" class="btn-ghost-sm" id="btn-game-back">← Accueil</button>
+          <div>
+            <h2 id="game-title">Mémoire Visuelle</h2>
+            <p class="game-subtitle" id="game-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="game-topbar-actions">
+          <span class="test-progress-pill" id="complete-test-banner" hidden>Test Complet · 1/8</span>
+          <button type="button" class="btn-outline-sm" id="btn-game-pause">⏸ Pause</button>
+          <button type="button" class="btn-outline-sm" id="btn-game-restart">↻ Recommencer</button>
+        </div>
+      </div>
+
+      <!-- Barre de configuration Mode & Difficulté -->
+      <div class="game-controls-card" id="game-controls-card">
+        <div class="control-row">
+          <span class="control-label">Mode</span>
+          <div class="pill-list" id="game-mode-pills"></div>
+        </div>
+        <div class="control-row" id="game-difficulty-row">
+          <span class="control-label">Difficulté</span>
+          <div class="pill-list" id="game-difficulty-pills"></div>
+        </div>
+        <div class="control-row" id="game-options-row" hidden>
+          <span class="control-label">Options</span>
+          <div class="pill-list" id="game-options-slot"></div>
+        </div>
+      </div>
+
+      <!-- HUD de session -->
+      <div class="hud-bar" id="game-hud">
+        <div class="hud-item">
+          <span>Niveau</span>
+          <strong id="hud-level">Facile</strong>
+        </div>
+        <div class="hud-item" id="hud-time-box">
+          <span id="hud-time-label">Temps</span>
+          <strong class="mono" id="hud-time">00:00</strong>
+        </div>
+        <div class="hud-item">
+          <span id="hud-metric-label">Mouvements</span>
+          <strong class="mono" id="hud-metric">0</strong>
+        </div>
+        <div class="hud-item">
+          <span id="hud-progress-label">Progression</span>
+          <strong class="mono" id="hud-progress-text">0 / 0</strong>
+        </div>
+        <div class="hud-item">
+          <span>Score</span>
+          <strong class="mono accent-blue" id="hud-score">0</strong>
+        </div>
+        <div class="hud-item" id="hud-extra-box" hidden>
+          <span id="hud-extra-label">Vies</span>
+          <strong class="mono" id="hud-extra-val">5</strong>
+        </div>
+      </div>
+
+      <div class="progress-line-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="game-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Zone de jeu interactive + Overlay Pause -->
+      <div class="game-stage-wrap">
+        <div class="game-stage" id="game-stage"></div>
+
+        <div class="pause-overlay" id="game-pause-overlay" hidden>
+          <div class="pause-card">
+            <span class="tile-tag tag-blue">⏸ PAUSE</span>
+            <h3>Session en pause</h3>
+            <p>Le chronomètre est arrêté et l'exercice est masqué.</p>
+            <div class="modal-actions">
+              <button type="button" class="btn-primary" id="btn-game-resume">▶ Reprendre</button>
+              <button type="button" class="btn-outline-sm" id="btn-pause-restart">↻ Recommencer</button>
+              <button type="button" class="btn-ghost-sm" id="btn-pause-home">Quitter vers l'accueil</button>
             </div>
           </div>
         </div>
       </div>
-
-      <div class="topbar-actions">
-        <button id="btn-profile" class="profile-pill" type="button" title="Profil, XP, Badges et Records">
-          <span class="profile-lvl" id="hud-player-level">Niv. 1</span>
-          <span class="profile-xp-bar"><span id="hud-player-xp-fill"></span></span>
-          <span class="profile-badges-count" id="hud-badges-count">🏆 0</span>
-        </button>
-
-        <button id="btn-install" class="icon-btn install-btn" type="button" title="Installer l'application" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Installer</span>
-        </button>
-
-        <button id="btn-sound" class="icon-btn is-active" type="button" title="Son ON / OFF (M)" aria-label="Activer ou couper le son" aria-pressed="true">
-          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-          <span class="btn-label" id="sound-label">Son ON</span>
-        </button>
-
-        <button id="btn-pause" class="icon-btn" type="button" title="Pause / Reprendre (P)" aria-label="Mettre en pause">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-          <span class="btn-label">Pause</span>
-        </button>
-
-        <button id="btn-restart" class="icon-btn accent-btn" type="button" title="Recommencer la partie (R)" aria-label="Recommencer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          <span class="btn-label">Recommencer</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Sélecteur de modes & difficultés -->
-    <section class="selector-panel" aria-label="Modes et difficultés">
-      <div class="selector-row">
-        <span class="selector-title">Mode</span>
-        <div class="pill-group" id="mode-selector" role="tablist" aria-label="Modes de jeu"></div>
-      </div>
-
-      <div class="selector-row" id="difficulty-row">
-        <span class="selector-title">Difficulté</span>
-        <div class="pill-group" id="difficulty-selector" role="tablist" aria-label="Difficultés"></div>
-      </div>
-
-      <div class="mode-banner" id="mode-banner">
-        <span id="mode-description">Trouve toutes les paires avec le moins de mouvements possible et bats ton record.</span>
-        <span id="mode-extra-info" class="mode-extra"></span>
-      </div>
     </section>
 
-    <!-- HUD de jeu -->
-    <section class="hud-panel" aria-label="Tableau de bord de la partie">
-      <div class="hud-grid">
-        <div class="hud-card">
-          <span class="hud-label">Niveau</span>
-          <strong class="hud-value hud-level-value" id="hud-level">Facile · 8 paires</strong>
+    <!-- VUE 3 : STATISTIQUES -->
+    <section id="view-stats" class="view-section" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Statistiques & Suivi</h2>
+          <p class="muted-note">Les statistiques représentent uniquement tes performances réalisées dans le jeu.</p>
         </div>
-
-        <div class="hud-card" id="hud-time-card">
-          <span class="hud-label" id="hud-time-label">Temps</span>
-          <strong class="hud-value mono" id="hud-time">00:00</strong>
-        </div>
-
-        <div class="hud-card">
-          <span class="hud-label">Mouvements</span>
-          <strong class="hud-value mono" id="hud-moves">0</strong>
-        </div>
-
-        <div class="hud-card">
-          <span class="hud-label">Paires</span>
-          <strong class="hud-value mono" id="hud-pairs">0 / 8</strong>
-        </div>
-
-        <div class="hud-card hud-score-card">
-          <span class="hud-label">Score</span>
-          <div class="hud-score-row">
-            <strong class="hud-value mono" id="hud-score">0</strong>
-            <span class="combo-chip" id="hud-combo" hidden>×2</span>
-          </div>
-        </div>
-
-        <div class="hud-card hud-lives-card" id="hud-lives-card" hidden>
-          <span class="hud-label">Vies</span>
-          <strong class="hud-value mono" id="hud-lives">5 / 5</strong>
-        </div>
+        <button type="button" class="btn-ghost-sm" id="btn-stats-back">← Accueil</button>
       </div>
-
-      <!-- Barre de progression -->
-      <div class="progress-wrap" aria-label="Progression de la partie">
-        <div class="progress-header">
-          <span>Progression</span>
-          <span class="mono" id="hud-progress-pct">0 %</span>
-        </div>
-        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-progress-bar">
-          <div class="progress-fill" id="hud-progress-fill"></div>
-        </div>
-      </div>
+      <div id="stats-content"></div>
     </section>
 
-    <!-- Plateau de cartes 3D -->
-    <main class="board-stage">
-      <div class="preview-toast" id="preview-toast" hidden>
-        ⚡ Mémorise la grille ! Retournement imminent…
-      </div>
-
-      <div class="card-board" id="card-board" aria-label="Plateau de cartes Memory Challenge"></div>
-
-      <!-- Overlay de Pause -->
-      <div class="board-overlay" id="pause-overlay" hidden>
-        <div class="overlay-card">
-          <div class="overlay-badge">⏸ PAUSE</div>
-          <h2>Partie en pause</h2>
-          <p>Le chronomètre est gelé et les cartes sont masquées.</p>
-          <div class="overlay-actions">
-            <button type="button" class="btn-primary" id="btn-resume">▶ Reprendre</button>
-            <button type="button" class="btn-secondary" id="btn-pause-restart">↻ Recommencer</button>
-          </div>
+    <!-- VUE 4 : PARAMÈTRES & ACCESSIBILITÉ -->
+    <section id="view-settings" class="view-section" hidden>
+      <div class="section-heading">
+        <div>
+          <h2>Paramètres & Accessibilité</h2>
+          <p class="muted-note">Personnalise l'affichage, le son et le confort de jeu.</p>
         </div>
+        <button type="button" class="btn-ghost-sm" id="btn-settings-back">← Accueil</button>
       </div>
-    </main>
+      <div id="settings-content"></div>
+    </section>
   </div>
 
-  <!-- Modale Fin de Partie / Palier atteint -->
-  <div class="modal-backdrop" id="result-modal" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
-    <div class="modal-card result-card">
-      <div class="result-badge" id="result-badge">VICTOIRE</div>
-      <h2 id="result-title">Grille complétée !</h2>
-      <p class="result-subtitle" id="result-subtitle"></p>
-
-      <div class="record-ribbons" id="result-ribbons" hidden></div>
-
-      <div class="result-stats-grid">
-        <div class="result-stat">
-          <span>Score final</span>
-          <strong class="mono highlight-cyan" id="res-score">0</strong>
+  <!-- MODALE PROFIL & 32 BADGES -->
+  <div class="modal-backdrop" id="profile-modal" hidden role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="profile-title">Profil & Badges</h2>
+          <p class="muted-note" id="profile-subtitle">Niveau 1 · Explorateur</p>
         </div>
-        <div class="result-stat">
+        <button type="button" class="close-btn" id="btn-close-profile" aria-label="Fermer">✕</button>
+      </div>
+      <div id="profile-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODALE FIN DE SESSION -->
+  <div class="modal-backdrop" id="result-modal" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-dialog">
+      <div class="result-header">
+        <span class="tile-tag tag-blue" id="result-tag">SESSION TERMINÉE</span>
+        <h2 id="result-title">Bravo !</h2>
+        <p class="muted-note" id="result-subtitle"></p>
+      </div>
+
+      <div class="ribbons-row" id="result-ribbons" hidden></div>
+
+      <div class="result-kpi-grid">
+        <div class="kpi-box">
+          <span>Score</span>
+          <strong class="mono accent-blue" id="res-score">0</strong>
+        </div>
+        <div class="kpi-box">
+          <span>Précision</span>
+          <strong class="mono accent-teal" id="res-accuracy">0 %</strong>
+        </div>
+        <div class="kpi-box">
           <span>Temps</span>
           <strong class="mono" id="res-time">00:00</strong>
         </div>
-        <div class="result-stat">
-          <span>Mouvements</span>
-          <strong class="mono" id="res-moves">0</strong>
-        </div>
-        <div class="result-stat">
+        <div class="kpi-box">
           <span>XP gagnée</span>
-          <strong class="mono highlight-magenta" id="res-xp">+0 XP</strong>
+          <strong class="mono accent-violet" id="res-xp">+0 XP</strong>
         </div>
       </div>
 
-      <div class="score-breakdown" id="res-breakdown"></div>
-
-      <div class="unlocked-badges" id="res-badges" hidden>
+      <div id="result-extra" class="result-extra"></div>
+      <div id="result-badges-wrap" class="result-badges-wrap" hidden>
         <h3>Nouveaux badges débloqués</h3>
-        <div class="unlocked-badges-list" id="res-badges-list"></div>
+        <div id="result-badges-list" class="badges-inline"></div>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn-primary" id="btn-result-primary">↻ Rejouer</button>
-        <button type="button" class="btn-secondary" id="btn-result-next" hidden>Niveau suivant →</button>
-        <button type="button" class="btn-ghost" id="btn-result-close">Fermer</button>
+        <button type="button" class="btn-primary" id="btn-result-replay">↻ Rejouer</button>
+        <button type="button" class="btn-secondary" id="btn-result-next" hidden>Suivant →</button>
+        <button type="button" class="btn-ghost-sm" id="btn-result-home">Accueil</button>
       </div>
     </div>
   </div>
 
-  <!-- Modale Profil, Badges, Records & Historique -->
-  <div class="modal-backdrop" id="profile-modal" hidden role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
-    <div class="modal-card profile-card">
+  <!-- MODALE BILAN TEST COMPLET -->
+  <div class="modal-backdrop" id="complete-test-modal" hidden role="dialog" aria-modal="true" aria-labelledby="complete-test-title">
+    <div class="modal-dialog modal-lg">
       <div class="modal-header">
         <div>
-          <h2 id="profile-modal-title">Progression & Records</h2>
-          <p class="modal-sub" id="profile-rank-label">Niveau 1 · Initié Néon</p>
+          <span class="tile-tag tag-violet">🧭 TEST COMPLET TERMINÉ</span>
+          <h2 id="complete-test-title">Bilan des 8 disciplines</h2>
         </div>
-        <button type="button" class="modal-close-btn" id="btn-profile-close" aria-label="Fermer">✕</button>
+        <button type="button" class="close-btn" id="btn-close-complete-test" aria-label="Fermer">✕</button>
       </div>
-
-      <div class="xp-banner">
-        <div class="xp-banner-top">
-          <strong id="profile-xp-level">Niveau 1</strong>
-          <span class="mono" id="profile-xp-numbers">0 / 250 XP</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="profile-xp-fill"></div>
-        </div>
-        <div class="xp-summary-row">
-          <span>Parties : <strong class="mono" id="stat-games">0</strong></span>
-          <span>Victoires : <strong class="mono" id="stat-wins">0</strong></span>
-          <span>Combo max : <strong class="mono" id="stat-combo">×0</strong></span>
-          <span>Série quotidienne : <strong class="mono" id="stat-streak">0 j</strong></span>
-        </div>
-      </div>
-
-      <div class="modal-tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="badges" role="tab" aria-selected="true">Badges</button>
-        <button type="button" class="tab-btn" data-tab="records" role="tab" aria-selected="false">Records</button>
-        <button type="button" class="tab-btn" data-tab="history" role="tab" aria-selected="false">Historique</button>
-      </div>
-
-      <div class="tab-panel" id="tab-badges"></div>
-      <div class="tab-panel" id="tab-records" hidden></div>
-      <div class="tab-panel" id="tab-history" hidden></div>
-
-      <div class="profile-footer">
-        <button type="button" class="btn-danger-ghost" id="btn-reset-data">Réinitialiser ma progression</button>
-      </div>
+      <div id="complete-test-body"></div>
     </div>
   </div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./src/app.js"></script>
 </body>
 </html>
