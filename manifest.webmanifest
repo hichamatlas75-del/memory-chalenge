@@ -1,0 +1,59 @@
+{
+  "name": "MEMORY CHALLENGE — Hicham Jeux",
+  "short_name": "Memory",
+  "description": "Jeu de mémoire futuriste néon : 6 difficultés (6 à 24 paires), 5 modes de jeu, combos, XP, badges et jeu 100 % hors-ligne.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070812",
+  "theme_color": "#0b0d1f",
+  "lang": "fr",
+  "categories": ["games", "puzzle", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mode Classique",
+      "short_name": "Classique",
+      "url": "./index.html?mode=classique",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Défi Quotidien",
+      "short_name": "Quotidien",
+      "url": "./index.html?mode=quotidien",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Mode Chrono",
+      "short_name": "Chrono",
+      "url": "./index.html?mode=chrono",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
