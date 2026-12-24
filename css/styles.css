@@ -64,6 +64,97 @@
   --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
 }
 
+/* Thèmes couleur mi-teinte (ni sombre, ni clair) */
+[data-theme="ocean"] {
+  --bg-main: #D7E6F4;
+  --bg-card: #E8F1FA;
+  --bg-subtle: #C9DDF0;
+  --bg-hover: #BCD4EC;
+  --blue: #1D63D6;
+  --blue-soft: #C6DCF8;
+  --violet: #6D50C9;
+  --violet-soft: #DCD3F7;
+  --teal: #0F9688;
+  --teal-soft: #C3EBE5;
+  --orange: #D97706;
+  --orange-soft: #F7E1BE;
+  --text-main: #15283E;
+  --text-secondary: #3E5673;
+  --border: #B5CBE2;
+}
+
+[data-theme="lavender"] {
+  --bg-main: #E1DCF4;
+  --bg-card: #EFEBF9;
+  --bg-subtle: #D5CDF0;
+  --bg-hover: #C8BDEA;
+  --blue: #4660DC;
+  --blue-soft: #D3DCFA;
+  --violet: #6B46C1;
+  --violet-soft: #DDD2F7;
+  --teal: #179A8B;
+  --teal-soft: #C7ECE6;
+  --orange: #D97706;
+  --orange-soft: #F7E2C2;
+  --text-main: #231B3E;
+  --text-secondary: #4D436D;
+  --border: #C4BAE4;
+}
+
+[data-theme="sage"] {
+  --bg-main: #D7E7DE;
+  --bg-card: #E8F2EC;
+  --bg-subtle: #C7DDD1;
+  --bg-hover: #B8D3C4;
+  --blue: #2568C9;
+  --blue-soft: #CBE0F7;
+  --violet: #6E56C4;
+  --violet-soft: #DDD5F5;
+  --teal: #0F8A7B;
+  --teal-soft: #BCE5DD;
+  --orange: #C97416;
+  --orange-soft: #F5E0C0;
+  --text-main: #163025;
+  --text-secondary: #3C5D4F;
+  --border: #B1CCB9;
+}
+
+[data-theme="sand"] {
+  --bg-main: #ECE1D0;
+  --bg-card: #F6EFE2;
+  --bg-subtle: #E2D3BC;
+  --bg-hover: #D7C4A8;
+  --blue: #2B66C2;
+  --blue-soft: #D3E2F7;
+  --violet: #7353C4;
+  --violet-soft: #E2D9F5;
+  --teal: #158D7E;
+  --teal-soft: #C8EAE4;
+  --orange: #C26B12;
+  --orange-soft: #F5DDBB;
+  --text-main: #332516;
+  --text-secondary: #634F3B;
+  --border: #D2C1A9;
+}
+
+[data-theme="slate"] {
+  --bg-main: #CBD5E1;
+  --bg-card: #DFE6EF;
+  --bg-subtle: #BAC7D6;
+  --bg-hover: #AAB9CA;
+  --blue: #2563EB;
+  --blue-soft: #C5D7FA;
+  --violet: #6D4CC7;
+  --violet-soft: #D7CCF5;
+  --teal: #0D9488;
+  --teal-soft: #BCE5E0;
+  --orange: #D97706;
+  --orange-soft: #F4DDBB;
+  --text-main: #111C2D;
+  --text-secondary: #374961;
+  --border: #A6B6C9;
+}
+
 *,
 *::before,
 *::after {
@@ -1231,6 +1322,55 @@ input:focus-visible {
 
 .setting-card h3 { margin: 0; font-size: 1rem; }
 .setting-card p { margin: 3px 0 0; font-size: 0.84rem; color: var(--text-secondary); }
+
+.theme-picker-card {
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.theme-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.theme-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.theme-swatch-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--blue);
+}
+
+.theme-swatch-btn.active {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
 
 /* ---------- Modales ---------- */
 .modal-backdrop {

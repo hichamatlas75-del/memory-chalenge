@@ -2,7 +2,7 @@
  * MEMORY CHALLENGE V2 — Service Worker (Offline complet & gestion propre des mises à jour)
  */
 
-const CACHE_NAME = 'memory-challenge-v2';
+const CACHE_NAME = 'memory-challenge-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

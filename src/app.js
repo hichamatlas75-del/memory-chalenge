@@ -12,6 +12,7 @@ import { BrainStorage } from './storage/storage.js';
 import { BrainAudio } from './audio/audio.js';
 import { initPwa } from '../js/pwa.js';
 import {
+  THEME_OPTIONS,
   renderDashboard,
   renderStatisticsView,
   renderProfileModal,
@@ -86,10 +87,16 @@ const dom = {
 /* ---------- Application des préférences & en-tête ---------- */
 function applySettingsToDocument() {
   const s = storage.getSettings();
-  document.documentElement.dataset.theme = s.theme === 'dark' ? 'dark' : 'light';
+  const themeObj = THEME_OPTIONS.find((t) => t.id === s.theme) || THEME_OPTIONS[0];
+  document.documentElement.dataset.theme = themeObj.id;
   document.documentElement.dataset.reducedMotion = s.reducedMotion ? 'true' : 'false';
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', s.theme === 'dark' ? '#111827' : '#F4F7FB');
+  if (metaTheme) metaTheme.setAttribute('content', themeObj.metaColor);
+
+  const quickThemeBtn = document.getElementById('btn-quick-theme');
+  if (quickThemeBtn) {
+    quickThemeBtn.title = `Thème : ${themeObj.label} (cliquer pour changer)`;
+  }
 
   audio.setEnabled(s.soundEnabled);
   dom.btnQuickSound.classList.toggle('is-active', s.soundEnabled);
@@ -519,6 +526,15 @@ document.getElementById('btn-game-restart').addEventListener('click', () => {
 document.getElementById('btn-pause-restart').addEventListener('click', () => {
   audio.playClick();
   launchCurrentDiscipline();
+});
+
+document.getElementById('btn-quick-theme').addEventListener('click', () => {
+  const current = storage.getSettings().theme || 'light';
+  const idx = THEME_OPTIONS.findIndex((t) => t.id === current);
+  const next = THEME_OPTIONS[(idx + 1) % THEME_OPTIONS.length];
+  storage.updateSettings({ theme: next.id });
+  onSettingsChanged();
+  audio.playClick();
 });
 
 dom.btnQuickSound.addEventListener('click', () => {

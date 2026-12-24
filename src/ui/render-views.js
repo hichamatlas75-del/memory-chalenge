@@ -212,20 +212,41 @@ export function renderProfileModal(storage, onProfileChanged) {
   });
 }
 
+export const THEME_OPTIONS = [
+  { id: 'light', label: 'Clair', swatch: '#F4F7FB', metaColor: '#F4F7FB' },
+  { id: 'ocean', label: 'Océan', swatch: '#D7E6F4', metaColor: '#D7E6F4' },
+  { id: 'lavender', label: 'Lavande', swatch: '#E1DCF4', metaColor: '#E1DCF4' },
+  { id: 'sage', label: 'Sauge', swatch: '#D7E7DE', metaColor: '#D7E7DE' },
+  { id: 'sand', label: 'Sable', swatch: '#ECE1D0', metaColor: '#ECE1D0' },
+  { id: 'slate', label: 'Ardoise', swatch: '#CBD5E1', metaColor: '#CBD5E1' },
+  { id: 'dark', label: 'Sombre', swatch: '#1E293B', metaColor: '#111827' }
+];
+
 export function renderSettingsView(storage, onSettingsChange, onResetAll) {
   const settings = storage.getSettings();
+  const currentTheme = settings.theme || 'light';
   const container = document.getElementById('settings-content');
 
   container.innerHTML = `
     <div class="settings-grid">
-      <div class="setting-card">
+      <div class="setting-card theme-picker-card">
         <div>
-          <h3>Apparence</h3>
-          <p>Mode clair activé par défaut. Mode sombre doux disponible.</p>
+          <h3>Thème de couleur</h3>
+          <p>Choisis entre Clair, des thèmes mi-teinte colorés (ni sombre ni clair) ou Sombre.</p>
         </div>
-        <button type="button" class="btn-outline-sm" id="set-theme-btn">
-          ${settings.theme === 'dark' ? '☀️ Passer en clair' : '🌙 Passer en sombre'}
-        </button>
+        <div class="theme-swatches" id="theme-swatches">
+          ${THEME_OPTIONS.map((t) => `
+            <button
+              type="button"
+              class="theme-swatch-btn${t.id === currentTheme ? ' active' : ''}"
+              data-theme-pick="${t.id}"
+              aria-pressed="${String(t.id === currentTheme)}"
+            >
+              <span class="theme-dot" style="background:${t.swatch}"></span>
+              <span>${t.label}</span>
+            </button>
+          `).join('')}
+        </div>
       </div>
 
       <div class="setting-card">
@@ -268,10 +289,11 @@ export function renderSettingsView(storage, onSettingsChange, onResetAll) {
     </div>
   `;
 
-  container.querySelector('#set-theme-btn').addEventListener('click', () => {
-    const next = settings.theme === 'dark' ? 'light' : 'dark';
-    storage.updateSettings({ theme: next });
-    onSettingsChange();
+  container.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      storage.updateSettings({ theme: btn.dataset.themePick });
+      onSettingsChange();
+    });
   });
 
   container.querySelector('#set-sound-btn').addEventListener('click', () => {
